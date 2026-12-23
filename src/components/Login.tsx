@@ -8,6 +8,7 @@ import { BASE_URL } from "../utils/constants";
 const Login = () => {
   const [emailId, setEmailId] = useState("kumar@gmail.com");
   const [password, setPassword] = useState("Kumar@123");
+  const [error, setError] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -21,10 +22,12 @@ const Login = () => {
         },
         { withCredentials: true },
       );
-      console.log(res);
       dispatch(addUser(res.data));
       return navigate("/");
     } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 400) {
+        setError(err?.response?.data);
+      }
       console.error(err);
     }
   };
@@ -51,7 +54,11 @@ const Login = () => {
           placeholder="Password"
           onChange={(e) => setPassword(e.target.value)}
         />
-
+        {error && (
+          <div role="alert" className="alert alert-error alert-soft">
+            <span>{error}</span>
+          </div>
+        )}
         <button className="btn btn-neutral mt-4" onClick={handleLogin}>
           Login
         </button>
